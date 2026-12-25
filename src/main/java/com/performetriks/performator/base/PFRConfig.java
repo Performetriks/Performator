@@ -8,6 +8,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.performetriks.performator.distribute.PFRAgentPool;
+import com.xresch.hsr.base.HSRConfig;
 import com.xresch.xrutils.data.XRParam;
 import com.xresch.xrutils.data.XRParam.XRParamType;
 import com.xresch.xrutils.data.XRParamList;
@@ -116,6 +117,31 @@ public class PFRConfig {
 //		timeoutAgentReset = timeout;
 //	}
 
+	
+
+	/**********************************************************************************
+	 * <b>Scope:</b> Global<br>
+	 * 
+	 * Adds the list of parameters as HSR Report Properties.
+	 * 
+	 **********************************************************************************/
+	public static void paramsRegisterAsReportProperties() {
+		
+		for(XRParam param : paramList.paramsMap().values()) {
+			HSRConfig.addProperty("[Param] "+param.name(), param.valueAsString() );
+		}
+		
+	}
+	
+	/**********************************************************************************
+	 * <b>Scope:</b> Global<br>
+	 * 
+	 * Adds the list of parameters as HSR Report Properties.
+	 * 
+	 **********************************************************************************/
+	public static void paramsPrintToConsole() {
+		paramList.printToConsole();
+	}
 	
 	/**********************************************************************************
 	 * <b>Scope:</b> Global<br>
