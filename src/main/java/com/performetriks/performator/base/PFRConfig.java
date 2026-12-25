@@ -1,10 +1,17 @@
 package com.performetriks.performator.base;
 
-import java.time.Duration;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashSet;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.performetriks.performator.distribute.PFRAgentPool;
+import com.xresch.xrutils.data.XRParam;
+import com.xresch.xrutils.data.XRParam.XRParamType;
+import com.xresch.xrutils.data.XRParamList;
+import com.xresch.xrutils.data.XRValue;
 
 /**************************************************************************************************************
  * The configuration class for the Performator framework.
@@ -26,6 +33,8 @@ public class PFRConfig {
 	private static int agentAmount = 0;  // 0 or smaller is use all agents
 	private static HashSet<String> agentTags = new HashSet<>();  // filter agents by these tags
 	private static HashSet<String> dataAgentTags = new HashSet<>();  // filter agents by these tags
+	
+	private static XRParamList paramList = new XRParamList();  // filter agents by these tags
 	
 	/**********************************************************************************
 	 * Mode Enumeration
@@ -107,6 +116,317 @@ public class PFRConfig {
 //		timeoutAgentReset = timeout;
 //	}
 
+	
+	/**********************************************************************************
+	 * <b>Scope:</b> Global<br>
+	 * 
+	 * Adds a parameter to the parameter list.
+	 * 
+	 **********************************************************************************/
+	public static void addParam(XRParam param) {
+		paramList.addParam(param);
+	}
+	
+	/******************************************************************************************************
+	 * Add a XRParam to the configuration. Does nothing if the input is null.
+	 * 
+	 * @param type of the param
+	 * @param name of the param
+	 * @param defaultValue for the param
+	 * @param description of the param
+	 * @return the created parameter
+	 ******************************************************************************************************/
+	public static XRParam addParam(XRParamType type, String name, XRValue defaultValue, String description) {
+		return paramList.addParam(type, name, defaultValue, description);
+	}
+	
+	/******************************************************************************************************
+	 * Add a XRParam to the configuration. Does nothing if the input is null.
+	 * 
+	 * @param type of the param
+	 * @param name of the param
+	 * @param defaultValue for the param
+	 * @param description of the param
+	 * @return the created parameter
+	 ******************************************************************************************************/
+	public static XRParam addParamText(String name, String defaultValue, String description) {
+		return paramList.addParamText(name, defaultValue, description);
+	}
+	
+	/******************************************************************************************************
+	 * Add a XRParam to the configuration. Does nothing if the input is null.
+	 * 
+	 * @param type of the param
+	 * @param name of the param
+	 * @param defaultValue for the param
+	 * @param description of the param
+	 * @return the created parameter
+	 ******************************************************************************************************/
+	public static XRParam addParamBoolean(String name, Boolean defaultValue, String description) {
+		return paramList.addParamBoolean(name, defaultValue, description);
+	}
+	
+	/******************************************************************************************************
+	 * Add a XRParam to the configuration. Does nothing if the input is null.
+	 * 
+	 * @param type of the param
+	 * @param name of the param
+	 * @param defaultValue for the param
+	 * @param description of the param
+	 * @return the created parameter
+	 ******************************************************************************************************/
+	public static XRParam addParamNumber(String name, Number defaultValue, String description) {
+		return paramList.addParamNumber(name, defaultValue, description);
+	}
+	
+	/******************************************************************************************************
+	 * Add a XRParam to the configuration. Does nothing if the input is null.
+	 * 
+	 * @param type of the param
+	 * @param name of the param
+	 * @param defaultValue for the param
+	 * @param description of the param
+	 * @return the created parameter
+	 ******************************************************************************************************/
+	public static XRParam addParamSelect(String name, String defaultValue, String description) {
+		return paramList.addParamSelect(name, defaultValue, description);
+	}
+	
+	/**********************************************************************************
+	 * <b>Scope:</b> Global<br>
+	 * 
+	 * Returns the list of parameters.
+	 * 
+	 **********************************************************************************/
+	public static XRParamList getParams() {
+		return paramList;
+	}
+	
+	/******************************************************************************************************
+	 * Return the value of the parameter with the specified name, following these priorities:
+	 * <ul>
+	 *   <li><b>Value:&nbsp;</b>Value set with method XRParam.paramAsValue(value).</li>
+	 *   <li><b>CLI Args:&nbsp;</b>Value set through command line with -D{paramName}={paramValue}</li>
+	 *   <li><b>Env Variable:&nbsp;</b>Value set through environment variables using {paramName}</li>
+	 *   <li><b>Default Value:&nbsp;</b>Value set as default using XRParam.defaultValue(value)</li>
+	 *   <li><b>Null Value:&nbsp;</b>Instance of XRValue.newNull()</li>
+	 * </ul>
+	 * 
+	 * @param paramName
+	 * @return XRValue for the specified parameter
+	 ******************************************************************************************************/
+	public static XRValue paramAsValue(String paramName) {
+		return paramList.value(paramName);
+	}
+	
+	/******************************************************************************************************
+	 * Return the value of the parameter with the specified name, following these priorities:
+	 * <ul>
+	 *   <li><b>Value:&nbsp;</b>Value set with method XRParam.paramAsValue(value).</li>
+	 *   <li><b>CLI Args:&nbsp;</b>Value set through command line with -D{paramName}={paramValue}</li>
+	 *   <li><b>Env Variable:&nbsp;</b>Value set through environment variables using {paramName}</li>
+	 *   <li><b>Default Value:&nbsp;</b>Value set as default using XRParam.defaultValue(value)</li>
+	 *   <li><b>Null Value:&nbsp;</b>Instance of XRValue.newNull()</li>
+	 * </ul>
+	 * 
+	 * @param paramName
+	 * @return value or null
+	 ******************************************************************************************************/
+	public static String paramAsString(String paramName) {
+		return paramList.valueAsString(paramName);
+	}
+	
+	/******************************************************************************************************
+	 * Return the value of the parameter with the specified name, following these priorities:
+	 * <ul>
+	 *   <li><b>Value:&nbsp;</b>Value set with method XRParam.paramAsValue(value).</li>
+	 *   <li><b>CLI Args:&nbsp;</b>Value set through command line with -D{paramName}={paramValue}</li>
+	 *   <li><b>Env Variable:&nbsp;</b>Value set through environment variables using {paramName}</li>
+	 *   <li><b>Default Value:&nbsp;</b>Value set as default using XRParam.defaultValue(value)</li>
+	 *   <li><b>Null Value:&nbsp;</b>Instance of XRValue.newNull()</li>
+	 * </ul>
+	 * 
+	 * @param paramName
+	 * @return value or null
+	 ******************************************************************************************************/
+	public static ArrayList<String> paramAsStringArray(String paramName) {
+		return paramList.valueAsStringArray(paramName);
+	}
+
+	/******************************************************************************************************
+	 * Return the value of the parameter with the specified name, following these priorities:
+	 * <ul>
+	 *   <li><b>Value:&nbsp;</b>Value set with method XRParam.paramAsValue(value).</li>
+	 *   <li><b>CLI Args:&nbsp;</b>Value set through command line with -D{paramName}={paramValue}</li>
+	 *   <li><b>Env Variable:&nbsp;</b>Value set through environment variables using {paramName}</li>
+	 *   <li><b>Default Value:&nbsp;</b>Value set as default using XRParam.defaultValue(value)</li>
+	 *   <li><b>Null Value:&nbsp;</b>Instance of XRValue.newNull()</li>
+	 * </ul>
+	 * 
+	 * @param paramName
+	 * @return value or null
+	 ******************************************************************************************************/
+	public static Boolean paramAsBoolean(String paramName) {
+		return paramList.valueAsBoolean(paramName);
+	}
+	
+	/******************************************************************************************************
+	 * Return the value of the parameter with the specified name, following these priorities:
+	 * <ul>
+	 *   <li><b>Value:&nbsp;</b>Value set with method XRParam.paramAsValue(value).</li>
+	 *   <li><b>CLI Args:&nbsp;</b>Value set through command line with -D{paramName}={paramValue}</li>
+	 *   <li><b>Env Variable:&nbsp;</b>Value set through environment variables using {paramName}</li>
+	 *   <li><b>Default Value:&nbsp;</b>Value set as default using XRParam.defaultValue(value)</li>
+	 *   <li><b>Null Value:&nbsp;</b>Instance of XRValue.newNull()</li>
+	 * </ul>
+	 * 
+	 * @param paramName
+	 * @return value or null
+	 ******************************************************************************************************/
+	public static Integer paramAsInt(String paramName) {
+		return paramList.valueAsInt(paramName);
+	}
+	
+	/******************************************************************************************************
+	 * Return the value of the parameter with the specified name, following these priorities:
+	 * <ul>
+	 *   <li><b>Value:&nbsp;</b>Value set with method XRParam.paramAsValue(value).</li>
+	 *   <li><b>CLI Args:&nbsp;</b>Value set through command line with -D{paramName}={paramValue}</li>
+	 *   <li><b>Env Variable:&nbsp;</b>Value set through environment variables using {paramName}</li>
+	 *   <li><b>Default Value:&nbsp;</b>Value set as default using XRParam.defaultValue(value)</li>
+	 *   <li><b>Null Value:&nbsp;</b>Instance of XRValue.newNull()</li>
+	 * </ul>
+	 * 
+	 * @param paramName
+	 * @return value or null
+	 ******************************************************************************************************/
+	public static Long paramAsLong(String paramName) {
+		return paramList.valueAsLong(paramName);
+	}
+	
+	/******************************************************************************************************
+	 * Return the value of the parameter with the specified name, following these priorities:
+	 * <ul>
+	 *   <li><b>Value:&nbsp;</b>Value set with method XRParam.paramAsValue(value).</li>
+	 *   <li><b>CLI Args:&nbsp;</b>Value set through command line with -D{paramName}={paramValue}</li>
+	 *   <li><b>Env Variable:&nbsp;</b>Value set through environment variables using {paramName}</li>
+	 *   <li><b>Default Value:&nbsp;</b>Value set as default using XRParam.defaultValue(value)</li>
+	 *   <li><b>Null Value:&nbsp;</b>Instance of XRValue.newNull()</li>
+	 * </ul>
+	 * 
+	 * @param paramName
+	 * @return value or null
+	 ******************************************************************************************************/
+	public static Float paramAsFloat(String paramName) {
+		return paramList.valueAsFloat(paramName);
+	}
+	
+	/******************************************************************************************************
+	 * Return the value of the parameter with the specified name, following these priorities:
+	 * <ul>
+	 *   <li><b>Value:&nbsp;</b>Value set with method XRParam.paramAsValue(value).</li>
+	 *   <li><b>CLI Args:&nbsp;</b>Value set through command line with -D{paramName}={paramValue}</li>
+	 *   <li><b>Env Variable:&nbsp;</b>Value set through environment variables using {paramName}</li>
+	 *   <li><b>Default Value:&nbsp;</b>Value set as default using XRParam.defaultValue(value)</li>
+	 *   <li><b>Null Value:&nbsp;</b>Instance of XRValue.newNull()</li>
+	 * </ul>
+	 * 
+	 * @param paramName
+	 * @return value or null
+	 ******************************************************************************************************/
+	public static Double paramAsDouble(String paramName) {
+		return paramList.valueAsDouble(paramName);
+	}
+	
+	/******************************************************************************************************
+	 * Return the value of the parameter with the specified name, following these priorities:
+	 * <ul>
+	 *   <li><b>Value:&nbsp;</b>Value set with method XRParam.paramAsValue(value).</li>
+	 *   <li><b>CLI Args:&nbsp;</b>Value set through command line with -D{paramName}={paramValue}</li>
+	 *   <li><b>Env Variable:&nbsp;</b>Value set through environment variables using {paramName}</li>
+	 *   <li><b>Default Value:&nbsp;</b>Value set as default using XRParam.defaultValue(value)</li>
+	 *   <li><b>Null Value:&nbsp;</b>Instance of XRValue.newNull()</li>
+	 * </ul>
+	 * 
+	 * @param paramName
+	 * @return value or null
+	 ******************************************************************************************************/
+	public static BigDecimal paramAsBigDecimal(String paramName) {
+		return paramList.valueAsBigDecimal(paramName);
+	}
+	
+	
+	/******************************************************************************************************
+	 * Return the value of the parameter with the specified name, following these priorities:
+	 * <ul>
+	 *   <li><b>Value:&nbsp;</b>Value set with method XRParam.paramAsValue(value).</li>
+	 *   <li><b>CLI Args:&nbsp;</b>Value set through command line with -D{paramName}={paramValue}</li>
+	 *   <li><b>Env Variable:&nbsp;</b>Value set through environment variables using {paramName}</li>
+	 *   <li><b>Default Value:&nbsp;</b>Value set as default using XRParam.defaultValue(value)</li>
+	 *   <li><b>Null Value:&nbsp;</b>Instance of XRValue.newNull()</li>
+	 * </ul>
+	 * 
+	 * @param paramName
+	 * @return value or null
+	 ******************************************************************************************************/
+	public static Number paramAsNumber(String paramName) {
+		return paramList.valueAsNumber(paramName);
+	}
+	
+
+	/******************************************************************************************************
+	 * Return the value of the parameter with the specified name, following these priorities:
+	 * <ul>
+	 *   <li><b>Value:&nbsp;</b>Value set with method XRParam.paramAsValue(value).</li>
+	 *   <li><b>CLI Args:&nbsp;</b>Value set through command line with -D{paramName}={paramValue}</li>
+	 *   <li><b>Env Variable:&nbsp;</b>Value set through environment variables using {paramName}</li>
+	 *   <li><b>Default Value:&nbsp;</b>Value set as default using XRParam.defaultValue(value)</li>
+	 *   <li><b>Null Value:&nbsp;</b>Instance of XRValue.newNull()</li>
+	 * </ul>
+	 * 
+	 * @param paramName
+	 * @return value or null
+	 ******************************************************************************************************/
+	public static JsonObject paramAsJsonObject(String paramName) {
+		return paramList.valueAsJsonObject(paramName);
+	}
+	
+	/******************************************************************************************************
+	 * Return the value of the parameter with the specified name, following these priorities:
+	 * <ul>
+	 *   <li><b>Value:&nbsp;</b>Value set with method XRParam.paramAsValue(value).</li>
+	 *   <li><b>CLI Args:&nbsp;</b>Value set through command line with -D{paramName}={paramValue}</li>
+	 *   <li><b>Env Variable:&nbsp;</b>Value set through environment variables using {paramName}</li>
+	 *   <li><b>Default Value:&nbsp;</b>Value set as default using XRParam.defaultValue(value)</li>
+	 *   <li><b>Null Value:&nbsp;</b>Instance of XRValue.newNull()</li>
+	 * </ul>
+	 * 
+	 * @param paramName
+	 * @return value or null
+	 ******************************************************************************************************/
+	public static JsonArray paramAsJsonArray(String paramName) {
+		return paramList.valueAsJsonArray(paramName);
+	}
+	
+	/******************************************************************************************************
+	 * Return the value of the parameter with the specified name, following these priorities:
+	 * <ul>
+	 *   <li><b>Value:&nbsp;</b>Value set with method XRParam.paramAsValue(value).</li>
+	 *   <li><b>CLI Args:&nbsp;</b>Value set through command line with -D{paramName}={paramValue}</li>
+	 *   <li><b>Env Variable:&nbsp;</b>Value set through environment variables using {paramName}</li>
+	 *   <li><b>Default Value:&nbsp;</b>Value set as default using XRParam.defaultValue(value)</li>
+	 *   <li><b>Null Value:&nbsp;</b>Instance of XRValue.newNull()</li>
+	 * </ul>
+	 * 
+	 * @param paramName
+	 * @return value or null
+	 ******************************************************************************************************/
+	public static JsonElement paramAsJsonElement(String paramName) {
+		return paramList.valueAsJsonElement(paramName);
+	}
+	
+	
+	
 	/**********************************************************************************
 	 * <b>Scope:</b> Global<br>
 	 * 

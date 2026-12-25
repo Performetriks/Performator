@@ -56,7 +56,7 @@ public class PFRJARInfo {
 		}
 		
 		//---------------------------
-		// Environment Info
+		// System Properties Info
 		JsonObject properties = new JsonObject(); 
 		
 		for(Entry<Object, Object> entry : System.getProperties().entrySet()) {
